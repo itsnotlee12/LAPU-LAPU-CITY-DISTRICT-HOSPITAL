@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#214c40">
+  <meta name="description" content="A student-designed website concept for Lapu-Lapu City District Hospital featuring service information and a JavaScript appointment form demonstration.">
+  <title>Lapu-Lapu City District Hospital | Healthcare Website Concept</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="config.js"></script>
+  <script defer src="factory.js"></script>
+  <script defer src="singleton.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <!-- Consistent, locally embedded line icons so the website runs without an icon CDN. -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true">
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.6 19.6 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.6 1.8L7.1 10a16 16 0 0 0 6.9 6.9l1.5-1.9a2 2 0 0 1 1.8-.6l3 .5a2 2 0 0 1 1.7 2Z"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m8.5 11.5 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 3.5-8 8-8s8 3 8 8"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2m16-13a4 4 0 0 1 0 8m6 5v-2a4 4 0 0 0-3-3.9"/><circle cx="8.5" cy="7" r="4"/></symbol>
+    <symbol id="i-stethoscope" viewBox="0 0 24 24"><path d="M6 3H4v7a5 5 0 0 0 10 0V3h-2M6 3v3m6-3v3m-3 9v2a4 4 0 0 0 8 0v-3"/><circle cx="18" cy="12" r="2"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v7L4.3 20a1 1 0 0 0 .9 1.5h13.6a1 1 0 0 0 .9-1.5L14 10V3M7 16h10"/></symbol>
+    <symbol id="i-baby" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 11h.01M15 11h.01M9 15c1.4 1.4 4.6 1.4 6 0M12 3c0 2-1 3-3 3"/></symbol>
+    <symbol id="i-pill" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="10" rx="5" transform="rotate(-45 12 12)"/><path d="m8 8 8 8"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M4 13h4l3 2h3a2 2 0 0 0 2-2h-5l-2-3H4m12 2 4-2a2 2 0 0 1 2 2l-6 7H8l-4-2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5 19 19M19 5 5 19"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  </svg>
+
+  <div class="announcement">
+    <div class="container announcement-inner">
+      <span><span class="online-dot"></span> Compassionate community healthcare in Lapu-Lapu City</span>
+      <a href="tel:0323400249"><svg class="icon tiny"><use href="#i-phone"/></svg>&nbsp;Emergency&nbsp;line:&nbsp;(032)&nbsp;340&#8209;0249</a>
+    </div>
+  </div>
+
+  <header class="site-header" id="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="#home" aria-label="Lapu-Lapu City District Hospital home">
+        <span class="brand-mark"><svg class="icon"><use href="#i-cross"/></svg></span>
+        <span class="brand-copy"><strong>LAPU-LAPU CITY</strong><span>DISTRICT HOSPITAL</span></span>
+      </a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#about" class="nav-link">About us</a>
+        <a href="#services" class="nav-link">Services</a>
+        <a href="#patient-guide" class="nav-link">Patient guide</a>
+        <a href="#my-appointments" class="nav-link">My appointments</a>
+        <a href="#gallery" class="nav-link">Gallery</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </nav>
+      <a href="#appointment" class="nav-cta">Appointment demo <svg class="icon small"><use href="#i-arrow"/></svg></a>
+      <button type="button" class="menu-button" id="mobile-menu-btn" aria-label="Open navigation" aria-controls="mobile-menu" aria-expanded="false"><svg class="icon"><use href="#i-menu"/></svg></button>
+    </div>
+    <nav class="mobile-nav" id="mobile-menu" aria-label="Mobile navigation" hidden>
+      <a href="#home">Home</a><a href="#about">About us</a><a href="#services">Services</a><a href="#patient-guide">Patient guide</a><a href="#my-appointments">My appointments</a><a href="#gallery">Gallery</a><a href="#contact">Contact</a><a href="#appointment">Appointment demo</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home" class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> HERE FOR OUR COMMUNITY</div>
+          <h1>Care for today.<br><em>Hope for tomorrow.</em></h1>
+          <p class="hero-description">Quality, compassionate, and accessible healthcare for the individuals and families of Lapu-Lapu City.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#appointment">Explore appointment demo <svg class="icon small"><use href="#i-arrow"/></svg></a>
+            <a class="button button-secondary" href="#services">Discover our services</a>
+          </div>
+          <div class="hero-highlights">
+            <div><span class="highlight-icon"><svg class="icon"><use href="#i-heart"/></svg></span><span><strong>People-first care</strong><small>Every patient matters</small></span></div>
+            <div><span class="highlight-icon"><svg class="icon"><use href="#i-clock"/></svg></span><span><strong>Emergency support</strong><small>Available 24 hours</small></span></div>
+          </div>
+        </div>
+        <div class="hero-media">
+          <div class="hero-photo-wrap"><img src="assets/consultation.jpg" alt="Illustrative image of a healthcare professional speaking with a patient" class="hero-photo"></div>
+          <div class="floating-card"><span class="float-symbol"><svg class="icon"><use href="#i-heart"/></svg></span><span><strong>Healthcare with heart</strong><small>Support at every step of your care</small></span></div>
+          <div class="hero-image-caption">ILLUSTRATIVE HEALTHCARE IMAGE</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="value-strip" aria-label="Hospital values">
+      <div class="container value-grid">
+        <div><svg class="icon"><use href="#i-shield"/></svg><span><strong>Accessible care</strong><small>Serving our local community</small></span></div>
+        <div><svg class="icon"><use href="#i-stethoscope"/></svg><span><strong>Essential services</strong><small>From consultation to diagnostics</small></span></div>
+        <div><svg class="icon"><use href="#i-users"/></svg><span><strong>Community centered</strong><small>Care for individuals and families</small></span></div>
+      </div>
+    </section>
+
+    <section id="about" class="section about-section">
+      <div class="container about-grid">
+        <div class="about-images">
+          <img src="assets/care-team.jpg" loading="lazy" alt="Illustrative photograph of a friendly medical care team" class="about-main-image">
+          <div class="about-image-note"><svg class="icon"><use href="#i-heart"/></svg><span>Putting people at the<br><strong>center of care.</strong></span></div>
+        </div>
+        <div class="about-copy">
+          <span class="section-label">GET TO KNOW US</span>
+          <h2>A hospital built around <em>the people we serve.</em></h2>
+          <p>Lapu-Lapu City District Hospital is a public healthcare facility in Barangay Gun-ob, serving patients and families across Lapu-Lapu City and nearby communities.</p>
+          <p>Our focus is simple: help the community find essential services, understand the care process, and feel supported throughout their healthcare journey.</p>
+          <div class="about-points">
+            <div><span><svg class="icon small"><use href="#i-check"/></svg></span> Patient-focused service</div>
+            <div><span><svg class="icon small"><use href="#i-check"/></svg></span> Community health support</div>
+            <div><span><svg class="icon small"><use href="#i-check"/></svg></span> Clear, practical patient guidance</div>
+          </div>
+          <a href="#patient-guide" class="inline-link">Read our patient guide <svg class="icon small"><use href="#i-arrow"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="services" class="section services-section">
+      <div class="container">
+        <div class="section-heading section-heading-row">
+          <div><span class="section-label">HOW WE CAN HELP</span><h2>Care for every step<br>of your <em>well-being.</em></h2></div>
+          <p>Explore the hospital service areas below. Choose a category to find the type of care you are looking for.</p>
+        </div>
+        <!-- Built with JavaScript ARRAYS of OBJECTS, dynamically inserted by FUNCTIONS. -->
+        <div class="filter-row" id="service-filters" role="group" aria-label="Filter hospital services">
+          <button type="button" data-filter="All" class="filter-chip selected" aria-pressed="true">All services</button>
+          <button type="button" data-filter="Clinical" class="filter-chip" aria-pressed="false">Clinical care</button>
+          <button type="button" data-filter="Support" class="filter-chip" aria-pressed="false">Support services</button>
+        </div>
+        <div class="service-grid" id="service-grid" aria-live="polite"></div>
+        <p class="service-footnote">Service availability, schedules, and requirements should be verified directly with the hospital.</p>
+      </div>
+    </section>
+
+    <section id="patient-guide" class="section guide-section">
+      <div class="container">
+        <div class="section-heading centered"><span class="section-label">PATIENT GUIDE</span><h2>Your visit, <em>made simpler.</em></h2><p>A few helpful steps to prepare before coming to the hospital.</p></div>
+        <div class="guide-grid">
+          <article class="guide-card"><span class="guide-number">01</span><span class="guide-icon"><svg class="icon"><use href="#i-calendar"/></svg></span><h3>Prepare your documents</h3><p>Bring a valid ID, relevant medical records, and your PhilHealth information if applicable.</p><span class="guide-bottom">BEFORE YOUR VISIT</span></article>
+          <article class="guide-card"><span class="guide-number">02</span><span class="guide-icon"><svg class="icon"><use href="#i-user"/></svg></span><h3>Proceed to registration</h3><p>Ask the registration or information desk about the appropriate queue and care department.</p><span class="guide-bottom">WHEN YOU ARRIVE</span></article>
+          <article class="guide-card"><span class="guide-number">03</span><span class="guide-icon"><svg class="icon"><use href="#i-stethoscope"/></svg></span><h3>Meet the care team</h3><p>Follow the hospital staff's instructions for consultation, tests, or the next step in your care.</p><span class="guide-bottom">DURING YOUR VISIT</span></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="appointment" class="section appointment-section">
+      <div class="container appointment-layout">
+        <div class="appointment-intro">
+          <span class="section-label">INTERACTIVE JAVASCRIPT DEMO</span>
+          <h2>A simpler way to <em>plan your visit.</em></h2>
+          <p>Try the appointment form to see how a website can respond to your information in real time.</p>
+          <div class="demo-notice"><svg class="icon"><use href="#i-shield"/></svg><p><strong>Student project demonstration.</strong> This form creates a preview in your browser only. It does not send information to the hospital or reserve an appointment.</p></div>
+          <div class="appointment-side-photo"><img src="assets/reception.jpg" loading="lazy" alt="Illustrative image of a bright, welcoming clinic reception area"></div>
+          <div class="phone-help"><span><svg class="icon"><use href="#i-phone"/></svg></span><div><small>Need actual assistance?</small><a href="tel:0323400249">Call&nbsp;(032)&nbsp;340&#8209;0249</a></div></div>
+        </div>
+        <div class="booking-card" id="booking-card">
+          <div class="booking-card-header"><div><span class="small-overline">APPOINTMENT PREVIEW</span><h3>Tell us about your visit</h3><p>Complete the fields to create your sample request.</p></div><span class="form-header-icon"><svg class="icon"><use href="#i-calendar"/></svg></span></div>
+          <form id="appointment-form" novalidate>
+            <div class="form-grid">
+              <div class="form-field full"><label for="patient-name">Full name <b>*</b></label><input id="patient-name" name="name" class="form-input" type="text" autocomplete="name" placeholder="e.g. Juan Dela Cruz" maxlength="80" required><small class="form-error" id="err-name">Please enter your full name.</small></div>
+              <div class="form-field"><label for="patient-age">Age <b>*</b></label><input id="patient-age" name="age" class="form-input" type="number" min="1" max="120" placeholder="e.g. 30" required><small class="form-error" id="err-age">Enter an age from 1 to 120.</small></div>
+              <div class="form-field"><label for="patient-contact">Mobile number <b>*</b></label><input id="patient-contact" name="contact" class="form-input" type="tel" inputmode="numeric" autocomplete="tel" placeholder="09XXXXXXXXX" maxlength="11" required><small class="form-error" id="err-contact">Enter an 11-digit PH mobile number starting with 09.</small></div>
+              <div class="form-field"><label for="patient-department">Department <b>*</b></label><select id="patient-department" name="department" class="form-input" required><option value="">Choose a department</option></select><small class="form-error" id="err-dept">Choose a department.</small></div>
+              <div class="form-field"><label for="patient-doctor">Visit type <b>*</b></label><select id="patient-doctor" name="visitType" class="form-input" required disabled><option value="">Choose a department first</option></select><small class="form-error" id="err-doctor">Choose a visit type.</small></div>
+              <div class="form-field full"><label for="patient-date">Preferred date <b>*</b></label><input id="patient-date" name="date" class="form-input" type="date" required><small class="form-error" id="err-date">Choose a future date.</small></div>
+            </div>
+            <div class="department-prep-box" id="department-prep-box" hidden aria-live="polite">
+              <div class="department-prep-header">
+                <span class="department-prep-icon"><svg class="icon small"><use href="#i-stethoscope"/></svg></span>
+                <div>
+                  <span class="small-overline">VISIT PREPARATION</span>
+                  <h4 id="prep-box-title">Visit preparation instructions</h4>
+                </div>
+              </div>
+              <ul class="department-prep-list" id="prep-box-list"></ul>
+              <div class="department-prep-meta">
+                <span id="prep-box-location"><svg class="icon tiny"><use href="#i-map"/></svg> Main Outpatient Wing</span>
+                <span id="prep-box-duration"><svg class="icon tiny"><use href="#i-clock"/></svg> Estimated visit: 30–45 minutes</span>
+              </div>
+            </div>
+            <p class="privacy-note" id="booking-privacy-note"><svg class="icon small"><use href="#i-shield"/></svg> <span id="booking-privacy-text">Sign in under My appointments to save bookings to your personal record, or submit below to preview.</span></p>
+            <button type="submit" class="button button-primary submit-button" id="appointment-submit-btn">Preview appointment request <svg class="icon small"><use href="#i-arrow"/></svg></button>
+          </form>
+          <div id="confirmation-card" class="confirmation-card" hidden aria-live="polite">
+            <div class="confirmation-top"><span class="confirm-tick"><svg class="icon"><use href="#i-check"/></svg></span><h3 id="confirmation-heading">Preview created</h3><p id="confirmation-subheading">This is a sample summary, not a confirmed booking.</p></div>
+            <div class="confirmation-list" id="confirmation-content"></div>
+            <div class="confirmation-prep" id="confirmation-prep" hidden>
+              <span class="small-overline">BEFORE YOUR VISIT</span>
+              <h4 id="confirmation-prep-title">Preparation Reminders</h4>
+              <ul class="department-prep-list" id="confirmation-prep-list"></ul>
+            </div>
+            <div class="confirmation-footer"><p id="confirmation-footer-note">No information was transmitted to the hospital.</p><div class="confirmation-actions"><button type="button" class="button button-primary" id="new-booking-btn">Start another preview <svg class="icon small"><use href="#i-arrow"/></svg></button><a href="#my-appointments" class="button button-secondary" id="view-my-appointments-link">View my appointments</a></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="my-appointments" class="section my-appointments-section">
+      <div class="container">
+        <div class="section-heading section-heading-row">
+          <div>
+            <span class="section-label">PATIENT APPOINTMENT PORTAL</span>
+            <h2>Manage your <em>scheduled visits.</em></h2>
+          </div>
+          <p>Sign in or create a personal patient account to view your appointment history, reference numbers, preparation instructions, and schedule updates.</p>
+        </div>
+
+        <div id="portal-feedback" class="portal-feedback" role="status" aria-live="polite" hidden></div>
+
+        <!-- Guest Authentication View (Sign In &amp; Registration) -->
+        <div id="patient-auth-panel" class="portal-auth-layout">
+          <div class="portal-auth-info">
+            <span class="guide-icon"><svg class="icon"><use href="#i-shield"/></svg></span>
+            <h3>Private, patient-centered record access</h3>
+            <p>Your appointment requests are protected with strict account-level privacy so only you can view, reschedule, or cancel your scheduled visits.</p>
+            <div class="about-points">
+              <div><span><svg class="icon small"><use href="#i-check"/></svg></span> Unique appointment reference numbers</div>
+              <div><span><svg class="icon small"><use href="#i-check"/></svg></span> Department-specific preparation reminders</div>
+              <div><span><svg class="icon small"><use href="#i-check"/></svg></span> Easy date rescheduling and cancellation</div>
+            </div>
+            <div class="demo-notice">
+              <svg class="icon"><use href="#i-clock"/></svg>
+              <p><strong>Need to schedule a new visit?</strong> After signing in, any appointment you submit in the <a href="#appointment" class="inline-text-link">Appointment form above</a> is automatically saved to your account.</p>
+            </div>
+          </div>
+
+          <div class="booking-card auth-card">
+            <div class="auth-tabs" role="tablist" aria-label="Patient account access">
+              <button type="button" role="tab" id="tab-login-btn" class="auth-tab active" aria-selected="true" aria-controls="login-form-panel">Sign in</button>
+              <button type="button" role="tab" id="tab-register-btn" class="auth-tab" aria-selected="false" aria-controls="register-form-panel">Create account</button>
+            </div>
+
+            <div id="login-form-panel" class="auth-form-wrap" role="tabpanel" aria-labelledby="tab-login-btn">
+              <div class="auth-form-header">
+                <span class="small-overline">WELCOME BACK</span>
+                <h3>Sign in to your account</h3>
+                <p>Enter your registered email and password to view your appointments.</p>
+              </div>
+              <form id="patient-login-form" novalidate>
+                <div class="form-grid">
+                  <div class="form-field full">
+                    <label for="login-email">Email address <b>*</b></label>
+                    <input id="login-email" name="email" class="form-input" type="email" autocomplete="email" placeholder="patient@example.com" required>
+                  </div>
+                  <div class="form-field full">
+                    <label for="login-password">Password <b>*</b></label>
+                    <input id="login-password" name="password" class="form-input" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+                  </div>
+                </div>
+                <small class="form-error" id="login-error"></small>
+                <button type="submit" class="button button-primary submit-button auth-submit-btn" id="login-submit-btn">Sign in to my appointments <svg class="icon small"><use href="#i-arrow"/></svg></button>
+              </form>
+            </div>
+
+            <div id="register-form-panel" class="auth-form-wrap" role="tabpanel" aria-labelledby="tab-register-btn" hidden>
+              <div class="auth-form-header">
+                <span class="small-overline">NEW PATIENT ACCOUNT</span>
+                <h3>Register for appointment tracking</h3>
+                <p>Create a personal account to keep track of your hospital visits.</p>
+              </div>
+              <form id="patient-register-form" novalidate>
+                <div class="form-grid">
+                  <div class="form-field full">
+                    <label for="register-name">Full name <b>*</b></label>
+                    <input id="register-name" name="fullName" class="form-input" type="text" autocomplete="name" placeholder="e.g. Maria Clara Santos" maxlength="80" required>
+                  </div>
+                  <div class="form-field">
+                    <label for="register-email">Email address <b>*</b></label>
+                    <input id="register-email" name="email" class="form-input" type="email" autocomplete="email" placeholder="patient@example.com" required>
+                  </div>
+                  <div class="form-field">
+                    <label for="register-contact">Mobile number <b>*</b></label>
+                    <input id="register-contact" name="contactNumber" class="form-input" type="tel" inputmode="numeric" autocomplete="tel" placeholder="09XXXXXXXXX" maxlength="11" required>
+                  </div>
+                  <div class="form-field full">
+                    <label for="register-password">Create password <b>*</b></label>
+                    <input id="register-password" name="password" class="form-input" type="password" autocomplete="new-password" placeholder="At least 6 characters" minlength="6" required>
+                  </div>
+                </div>
+                <small class="form-error" id="register-error"></small>
+                <button type="submit" class="button button-primary submit-button auth-submit-btn" id="register-submit-btn">Create patient account <svg class="icon small"><use href="#i-arrow"/></svg></button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Authenticated Patient Dashboard View -->
+        <div id="patient-dashboard-panel" class="patient-dashboard" hidden>
+          <div class="patient-profile-bar">
+            <div class="patient-profile-details">
+              <span class="patient-avatar"><svg class="icon"><use href="#i-user"/></svg></span>
+              <div>
+                <span class="small-overline">AUTHENTICATED PATIENT ACCOUNT</span>
+                <h3 id="dashboard-patient-name">Patient Name</h3>
+                <p id="dashboard-patient-meta">patient@example.com</p>
+              </div>
+            </div>
+            <div class="patient-profile-actions">
+              <a href="#appointment" class="button button-primary" id="dashboard-book-btn">Book new appointment <svg class="icon small"><use href="#i-arrow"/></svg></a>
+              <button type="button" class="button button-secondary" id="patient-logout-btn">Sign out</button>
+            </div>
+          </div>
+
+          <!-- Appointment Dashboard Statistics -->
+          <div class="appointment-stats-grid" aria-label="Appointment statistics">
+            <div class="stat-card">
+              <span class="stat-icon"><svg class="icon"><use href="#i-calendar"/></svg></span>
+              <div>
+                <small>TOTAL REQUESTS</small>
+                <strong id="stat-total-count">0</strong>
+                <span>All recorded visits</span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-icon"><svg class="icon"><use href="#i-clock"/></svg></span>
+              <div>
+                <small>ACTIVE / PENDING</small>
+                <strong id="stat-pending-count">0</strong>
+                <span>Awaiting visit date</span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-icon"><svg class="icon"><use href="#i-check"/></svg></span>
+              <div>
+                <small>RESCHEDULED</small>
+                <strong id="stat-rescheduled-count">0</strong>
+                <span>Updated visit dates</span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <span class="stat-icon"><svg class="icon"><use href="#i-heart"/></svg></span>
+              <div>
+                <small>NEXT SCHEDULED VISIT</small>
+                <strong id="stat-next-date">None scheduled</strong>
+                <span id="stat-next-dept">Book a visit anytime</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Search and Filter Controls -->
+          <div class="appointments-toolbar">
+            <div class="filter-row appointments-status-filters" id="appointment-status-filters" role="group" aria-label="Filter appointments by status">
+              <button type="button" data-status-filter="All" class="filter-chip selected" aria-pressed="true">All visits</button>
+              <button type="button" data-status-filter="Pending" class="filter-chip" aria-pressed="false">Pending</button>
+              <button type="button" data-status-filter="Rescheduled" class="filter-chip" aria-pressed="false">Rescheduled</button>
+              <button type="button" data-status-filter="Cancelled" class="filter-chip" aria-pressed="false">Cancelled</button>
+            </div>
+            <div class="appointments-search-controls">
+              <input type="search" id="appointment-search-input" class="form-input search-input" placeholder="Search reference #, department, or visit type..." aria-label="Search appointments">
+              <select id="appointment-dept-filter" class="form-input dept-filter-select" aria-label="Filter by department">
+                <option value="All">All departments</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Loading State -->
+          <div id="appointments-loading-state" class="portal-state-card" hidden>
+            <span class="guide-icon"><svg class="icon"><use href="#i-clock"/></svg></span>
+            <h3>Loading your appointments...</h3>
+            <p>Please wait while we securely retrieve your personal visit records.</p>
+          </div>
+
+          <!-- Empty State -->
+          <div id="appointments-empty-state" class="portal-state-card" hidden>
+            <span class="guide-icon"><svg class="icon"><use href="#i-calendar"/></svg></span>
+            <h3 id="empty-state-title">No appointments found</h3>
+            <p id="empty-state-message">You do not have any matching appointment requests yet. Use the booking form above to schedule your visit.</p>
+            <a href="#appointment" class="button button-primary">Schedule an appointment <svg class="icon small"><use href="#i-arrow"/></svg></a>
+          </div>
+
+          <!-- Personal Appointment History List -->
+          <div id="appointments-list" class="appointments-history-grid" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery" class="section gallery-section">
+      <div class="container">
+        <div class="section-heading section-heading-row"><div><span class="section-label">A CLOSER LOOK</span><h2>A space for <em>care and comfort.</em></h2></div><p>Explore illustrative scenes of healthcare environments. These are concept images, not photographs of the actual hospital.</p></div>
+        <div class="gallery-grid">
+          <button class="gallery-item gallery-wide" type="button" data-gallery="0" aria-label="View consultation photo"><img src="assets/consultation.jpg" alt="Doctor and patient during a friendly consultation" loading="lazy"><span class="gallery-caption"><strong>Personalized consultations</strong><small>Patient-centered care</small></span><span class="gallery-expand">+</span></button>
+          <button class="gallery-item" type="button" data-gallery="1" aria-label="View reception photo"><img src="assets/reception.jpg" alt="Welcoming healthcare reception area" loading="lazy"><span class="gallery-caption"><strong>Welcoming spaces</strong><small>Comfort from the start</small></span><span class="gallery-expand">+</span></button>
+          <button class="gallery-item" type="button" data-gallery="2" aria-label="View medical team photo"><img src="assets/care-team.jpg" alt="Three medical professionals in a bright corridor" loading="lazy"><span class="gallery-caption"><strong>Dedicated care teams</strong><small>Working together</small></span><span class="gallery-expand">+</span></button>
+          <button class="gallery-item gallery-last" type="button" data-gallery="3" aria-label="View laboratory photo"><img src="assets/laboratory.jpg" alt="Medical laboratory worker handling diagnostic samples" loading="lazy"><span class="gallery-caption"><strong>Diagnostic support</strong><small>Behind-the-scenes care</small></span><span class="gallery-expand">+</span></button>
+        </div>
+        <p class="gallery-disclaimer">All healthcare photos in this concept are AI-generated for illustration. They do not depict actual hospital facilities, staff, or patients.</p>
+      </div>
+    </section>
+
+    <section class="section faq-section" id="questions">
+      <div class="container faq-layout">
+        <div><span class="section-label">FREQUENTLY ASKED QUESTIONS</span><h2>Questions?<br><em>We're here to guide you.</em></h2><p>Information to help you get started. Confirm current policies and schedules directly with the hospital.</p><a href="#contact" class="inline-link">See contact information <svg class="icon small"><use href="#i-arrow"/></svg></a></div>
+        <div class="faq-list">
+          <div class="faq-item"><button type="button" class="faq-question" aria-expanded="true"><span>Does this website book real appointments?</span><svg class="icon small"><use href="#i-chevron"/></svg></button><div class="faq-answer">No. This is a school project that demonstrates JavaScript form handling. The submitted information stays in your browser and creates a sample confirmation preview only.</div></div>
+          <div class="faq-item"><button type="button" class="faq-question" aria-expanded="false"><span>What should I bring to the hospital?</span><svg class="icon small"><use href="#i-chevron"/></svg></button><div class="faq-answer" hidden>Bring a valid ID, any available medical documents, and health insurance information if applicable. Requirements can vary by service.</div></div>
+          <div class="faq-item"><button type="button" class="faq-question" aria-expanded="false"><span>Can I use the emergency department at any time?</span><svg class="icon small"><use href="#i-chevron"/></svg></button><div class="faq-answer" hidden>The original project describes emergency services as available 24/7. For up-to-date availability, contact the hospital directly. If there is an immediate medical emergency, seek urgent local help.</div></div>
+          <div class="faq-item"><button type="button" class="faq-question" aria-expanded="false"><span>Where is the hospital located?</span><svg class="icon small"><use href="#i-chevron"/></svg></button><div class="faq-answer" hidden>Carajay Road / A. Tumulak Street, Barangay Gun-ob, Lapu-Lapu City, Cebu, Philippines. Use the directions link in the contact section to check the location.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="contact-section">
+      <div class="container contact-layout">
+        <div><span class="section-label light-label">CONTACT &amp; LOCATION</span><h2>Here when you <em>need us most.</em></h2><p>Find the contact information from the original project website. Verify phone numbers and service hours with the hospital before publishing or relying on them.</p><a href="tel:0323400249" class="button button-cream"><svg class="icon small"><use href="#i-phone"/></svg>&nbsp;Call&nbsp;the&nbsp;hospital</a></div>
+        <div class="contact-tiles"><div class="contact-tile"><span><svg class="icon"><use href="#i-map"/></svg></span><div><small>VISIT US</small><strong>Brgy. Gun-ob, Lapu-Lapu City</strong><p>Carajay Rd / A. Tumulak St., Cebu</p><a href="https://www.google.com/maps/search/?api=1&amp;query=Lapu-Lapu%20City%20District%20Hospital%20Gun-ob" target="_blank" rel="noopener noreferrer">Open map <svg class="icon small"><use href="#i-arrow"/></svg></a></div></div><div class="contact-tile"><span><svg class="icon"><use href="#i-phone"/></svg></span><div><small>CALL US</small><strong>(032) 340-0249</strong><p>Listed in the original website project</p><a href="tel:0323400249">Tap&nbsp;to&nbsp;call&nbsp;<svg class="icon small"><use href="#i-arrow"/></svg></a></div></div><div class="contact-tile"><span><svg class="icon"><use href="#i-mail"/></svg></span><div><small>EMAIL</small><strong class="email-break">lapulapucityhospital@yahoo.com</strong><p>General correspondence</p><a href="mailto:lapulapucityhospital@yahoo.com">Send an email <svg class="icon small"><use href="#i-arrow"/></svg></a></div></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="container footer-main"><div><a class="brand footer-brand" href="#home"><span class="brand-mark"><svg class="icon"><use href="#i-cross"/></svg></span><span class="brand-copy"><strong>LAPU-LAPU CITY</strong><span>DISTRICT HOSPITAL</span></span></a><p>Care for today. Hope for tomorrow.<br>Designed as a JavaScript learning project.</p></div><div><h3>Explore</h3><a href="#about">About</a><a href="#services">Services</a><a href="#patient-guide">Patient guide</a></div><div><h3>Quick links</h3><a href="#appointment">Appointment demo</a><a href="#my-appointments">My appointments</a><a href="#gallery">Gallery</a><a href="#contact">Contact</a></div><div><h3>Important note</h3><p>This is a student-designed website concept, not the hospital's official website or a live patient booking system.</p></div></div><div class="container footer-bottom"><span>© 2026 Hospital Website Concept — Student Project</span><span>Built with HTML, CSS &amp; JavaScript Basics</span></div></footer>
+
+  <div class="gallery-modal" id="gallery-modal" role="dialog" aria-modal="true" aria-label="Image preview" hidden><button type="button" id="gallery-close" class="modal-close" aria-label="Close image preview"><svg class="icon"><use href="#i-close"/></svg></button><img id="modal-image" src="assets/consultation.jpg" alt=""><p id="modal-caption"></p></div>
+</body>
+</html>
